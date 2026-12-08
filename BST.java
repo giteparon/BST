@@ -1,6 +1,8 @@
-import java.lang.reflect.Array;
+//optimal optimal optimal
+//name: amir (turing) m
+//this code is a BST class
 import java.util.ArrayList;
-
+//testing and stuff, pre: IO is defined, post: prints all testing and inserts all the values into the tree
 class BST {
     Node root;
     public static void main(String[] args){
@@ -23,7 +25,7 @@ class BST {
         tri.insert(850);
         tri.printTree(tri.root, new Trunk(null, "") , false);
         IO.println(tri.root.key);
-        IO.println(tri.remove(550));
+        IO.println(tri.remove(501));
         tri.printTree(tri.root, new Trunk(null, "") , false);
         IO.println(tri.search(50));
         IO.println(tri.search(502));
@@ -32,10 +34,12 @@ class BST {
 
 
     }
+    //pre: nothing post: inserts a root value into the tree used to test for the print
     public BST()
     {
         root = new Node(67);
     }
+    //your code
     public boolean isBSTOrNot() {
         return isBSTOrNot(this.root, Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
@@ -102,9 +106,9 @@ class BST {
 
         printTree(root.left, trunk, false);
     }
+    //end of your code
 
-
-
+    //pre: bst exists post: if no root then makes a root and otherwise inserts the key using the helper
     void insert(int key){
         if(root == null){
             this.root = new Node(key);
@@ -114,7 +118,10 @@ class BST {
         }
 
     }
+    //pre: bst exists
+//post: inserts the key into the correct position in the BST. If a node with the same key already exists, does nothing.
     void helperInsert(Node key, Node root){
+
         if(key.key > root.key){
             if(root.right == null){
                 root.right = key;
@@ -135,9 +142,15 @@ class BST {
             return;
         }
     }
+
+    //pre: bst exists
+//post: returns true if the key exists in the BST, otherwise returns false.
     boolean search(int מפתח){
         return helperSearch(new Node(מפתח), this.root);
     }
+
+    //pre: key is the node being searched for, curr is the current node
+//post: returns true if the key is found in the subtree, otherwise returns false.
     boolean helperSearch(Node key, Node curr){
         if(curr == null) return false;
         else if(curr.key == key.key){
@@ -150,37 +163,82 @@ class BST {
             return helperSearch(key, curr.left);
         }
     }
+
+    //pre: bst exists
+//post: if the key exists, removes it and returns the number of levels traversed. If it doesn't exist, returns -1.
     int remove(int מפתח){
         if(search(מפתח)){
-            return helperRemove(new Node(מפתח), root, 0);
+            return helperRemove(new Node(מפתח), root, 0, null);
         }
         else{
             return -1;
         }
     }
-    int helperRemove(Node key, Node curr, int counter){
-        if(curr.right == null && curr.left == null) return -1;
-        else if(curr.right != null && curr.right.key == key.key){
-            curr.right = null;
-            return counter;
+
+    //pre: key is the node to remove, curr is the current node
+//post: removes the node while maintaining BST properties and returns its depth.
+// Returns -1 if the key doesn't exist.
+    int helperRemove(Node key, Node curr, int counter, Node parent){
+
+        if(curr == null) return -1;
+        if(parent == null){
+
         }
-        else if(curr.left != null &&  curr.left.key == key.key){
-            curr.left = null;
-            return counter;
+        if(key.key > curr.key){
+            return helperRemove(key, curr.right, counter + 1, curr);
         }
-        else if(key.key > curr.key){
-            return helperRemove(key, curr.right, counter + 1);
+        else if(key.key < curr.key){
+            return helperRemove(key, curr.left, counter + 1, curr);
+        }
+        if(curr.left == null && curr.right == null){
+            if(parent == null){
+                root = null;
+                return 0;
+            }
+            else{
+                if(curr.key > parent.key) parent.right = null;
+                else{
+                    parent.left = null;
+                }
+            }
+
+        }
+        else if(curr.left == null){
+            curr.key = curr.right.key;
+            curr.left = curr.right.left;
+            curr.right = curr.right.right;
+        }
+        else if(curr.right == null){
+            curr.key = curr.left.key;
+            curr.right = curr.left.right;
+            curr.left = curr.left.left;
         }
         else{
-            return helperRemove(key, curr.left, counter + 1);
+            Node successor = curr.right;
+            while(successor.left != null){
+                successor = successor.left;
+            }
+            curr.key = successor.key;
+            helperRemove(successor, curr.right, counter + 1, curr);
         }
+        return counter;
     }
+
+    //pre: bst exists
+//post: returns a String representation of the BST as a list of lists, where each inner list contains the nodes at a particular level.
     public String toString(){
         String str = "";
+        if(root == null) return str;
 
         ArrayList<ArrayList<Integer>> list = helperToString(this.root, 0, new ArrayList<ArrayList<Integer>>());
+        ArrayList<Integer> level0 = new ArrayList<>();
+        level0.add(root.key);
+        list.add(0, level0);
         return list.toString();
     }
+
+    //pre: curr is the current node, counter represents its level, list stores the nodes organized by level
+//post: adds the children of each node to the appropriate level in list and returns the completed list.
     ArrayList<ArrayList<Integer>> helperToString(Node curr, int counter, ArrayList<ArrayList<Integer>> list){
 
         if(curr.right == null && curr.left == null){
@@ -201,9 +259,7 @@ class BST {
             list.get(counter).add(curr.left.key);
             helperToString(curr.left,counter + 1,  list);
         }
-            return list;
-
-
+        return list;
     }
 
 }
