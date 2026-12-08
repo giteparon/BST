@@ -1,3 +1,6 @@
+import java.lang.reflect.Array;
+import java.util.ArrayList;
+
 class BST {
     Node root;
     public static void main(String[] args){
@@ -20,12 +23,18 @@ class BST {
         tri.insert(850);
         tri.printTree(tri.root, new Trunk(null, "") , false);
         IO.println(tri.root.key);
+        IO.println(tri.remove(550));
+        tri.printTree(tri.root, new Trunk(null, "") , false);
+        IO.println(tri.search(50));
+        IO.println(tri.search(502));
+        IO.println(tri.search(508));
+        IO.println(tri.toString());
 
 
     }
     public BST()
     {
-        root = null;
+        root = new Node(67);
     }
     public boolean isBSTOrNot() {
         return isBSTOrNot(this.root, Integer.MIN_VALUE, Integer.MAX_VALUE);
@@ -150,9 +159,13 @@ class BST {
         }
     }
     int helperRemove(Node key, Node curr, int counter){
-        if(curr == null) return -1;
-        else if(curr.key == key.key){
-            curr = null;
+        if(curr.right == null && curr.left == null) return -1;
+        else if(curr.right != null && curr.right.key == key.key){
+            curr.right = null;
+            return counter;
+        }
+        else if(curr.left != null &&  curr.left.key == key.key){
+            curr.left = null;
             return counter;
         }
         else if(key.key > curr.key){
@@ -163,7 +176,34 @@ class BST {
         }
     }
     public String toString(){
-        return "";
+        String str = "";
+
+        ArrayList<ArrayList<Integer>> list = helperToString(this.root, 0, new ArrayList<ArrayList<Integer>>());
+        return list.toString();
+    }
+    ArrayList<ArrayList<Integer>> helperToString(Node curr, int counter, ArrayList<ArrayList<Integer>> list){
+
+        if(curr.right == null && curr.left == null){
+            counter = 0;
+            return list;
+        }
+        if(curr.right != null){
+            if(list.size() == counter){
+                list.add(new ArrayList<Integer>());
+            }
+            list.get(counter).add(curr.right.key);
+            helperToString(curr.right, counter  + 1 , list);
+        }
+        if(curr.left != null){
+            if(list.size() == counter){
+                list.add(new ArrayList<Integer>());
+            }
+            list.get(counter).add(curr.left.key);
+            helperToString(curr.left,counter + 1,  list);
+        }
+            return list;
+
+
     }
 
 }

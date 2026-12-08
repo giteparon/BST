@@ -7,5 +7,11 @@ public class Node{
         key = item;
         left = right = null;
     }
+    public void selfDestruct(){
+        IO.println("destroying: " + key);
+        this.left = null;
+        this.right = null;
+        this.key = 1;
+    }
 
 }
